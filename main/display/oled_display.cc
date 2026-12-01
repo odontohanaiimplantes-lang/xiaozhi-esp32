@@ -439,42 +439,47 @@ void OledDisplay::SetupUI_128x32() {
     DisplayLockGuard lock(this);
     auto lvgl_theme = static_cast<LvglTheme*>(current_theme_);
     auto text_font = lvgl_theme->text_font()->font();
-    auto icon_font = lvgl_theme->icon_font()->font();
-    auto large_icon_font = lvgl_theme->large_icon_font()->font();
     auto screen = lv_screen_active();
     lv_obj_set_style_text_font(screen, text_font, 0);
-    container_ = lv_obj_create(screen);
-    lv_obj_set_size(container_, LV_HOR_RES, LV_VER_RES);
-    lv_obj_set_flex_flow(container_, LV_FLEX_FLOW_ROW);
-    lv_obj_set_style_pad_all(container_, 0, 0);
-    lv_obj_set_style_border_width(container_, 0, 0);
-    lv_obj_set_style_pad_column(container_, 0, 0);
-    content_ = lv_obj_create(container_);
-    lv_obj_set_size(content_, 32, 32);
-    lv_obj_set_style_pad_all(content_, 0, 0);
-    lv_obj_set_style_border_width(content_, 0, 0);
-    lv_obj_set_style_radius(content_, 0, 0);
-    emotion_label_ = lv_label_create(content_);
-    lv_obj_set_style_text_font(emotion_label_, large_icon_font, 0);
-    lv_label_set_text(emotion_label_, MATERIAL_SYMBOLS_ROBOT_2);
-    lv_obj_center(emotion_label_);
-    side_bar_ = lv_obj_create(container_);
-    lv_obj_set_size(side_bar_, width_ - 32, 32);
-    lv_obj_set_flex_flow(side_bar_, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_style_pad_all(side_bar_, 0, 0);
-    lv_obj_set_style_border_width(side_bar_, 0, 0);
-    lv_obj_set_style_radius(side_bar_, 0, 0);
-    lv_obj_set_style_pad_row(side_bar_, 0, 0);
-    status_bar_ = lv_obj_create(side_bar_);
-    lv_obj_set_size(status_bar_, width_ - 32, 16);
-    lv_obj_set_style_radius(status_bar_, 0, 0);
-    lv_obj_set_flex_flow(status_bar_, LV_FLEX_FLOW_ROW);
-    lv_obj_set_style_pad_all(status_bar_, 0, 0);
-    lv_obj_set_style_border_width(status_bar_, 0, 0);
-    lv_obj_set_style_pad_column(status_bar_, 0, 0);
-    status_label_ = lv_label_create(status_bar_);
-    lv_obj_set_flex_grow(status_label_, 1);
-    lv_obj_set_style_pad_left(status_label_, 2, 0);
-    lv_label_set_text(status_label_, Lang::Strings::INITIALIZING);
-    notification_label_ = lv_label_create(status_bar_);
-    lv_obj_set_flex_grow(notification_label_, 1);
+}
+
+bool OledDisplay::SetEmotion(const char* emotion) {
+    auto lvgl_theme = static_cast<LvglTheme*>(current_theme_);
+    const char* utf8 = noto_emoji_get_utf8(emotion);
+    const lv_font_t* emotion_font = lvgl_theme->emoji_font()->font();
+    if (utf8 == nullptr) {
+        utf8 = material_symbols_get_utf8(emotion);
+        emotion_font = lvgl_theme->large_icon_font()->font();
+    }
+    DisplayLockGuard lock(this);
+    if (emotion_label_ == nullptr) return false;
+    if (utf8 != nullptr) {
+        lv_obj_set_style_text_font(emotion_label_, emotion_font, 0);
+        lv_label_set_text(emotion_label_, utf8);
+        return true;
+    }
+    lv_obj_set_style_text_font(emotion_label_, lvgl_theme->emoji_font()->font(), 0);
+    lv_label_set_text(emotion_label_, NOTO_EMOJI_NEUTRAL);
+    return false;
+}
+
+void OledDisplay::SetTheme(Theme* theme) {
+    DisplayLockGuard lock(this);
+    auto lvgl_theme = static_cast<LvglTheme*>(theme);
+    auto text_font = lvgl_theme->text_font()->font();
+    auto screen = lv_screen_active();
+    lv_obj_set_style_text_font(screen, text_font, 0);
+}
+
+void OledDisplay::SetPowerSaveMode(bool on) {
+    if (panel_) {
+        static constexpr char kPowerSaveDisplayOffKey[] = "ps_display_off";
+        static_assert(sizeof(kPowerSaveDisplayOffKey) <= NVS_KEY_NAME_MAX_SIZE,
+                      "NVS key name must fit in 15 characters");
+        Settings settings("wifi", false);
+        if (settings.GetBool(kPowerSaveDisplayOffKey, false)) {
+            esp_lcd_panel_disp_on_off(panel_, !on);
+        }
+    }
+    LvglDisplay::SetPowerSaveMode(on);
+}
