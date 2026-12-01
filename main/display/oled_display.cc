@@ -1,126 +1,271 @@
+#include "oled_display.h"
+#include "assets/lang_config.h"
+#include "lvgl_font.h"
+#include "lvgl_theme.h"
+#include "settings.h"
 
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:361:34: error: expected constructor, destructor, or type conversion before '(' token
-  361 |     lv_obj_set_style_border_width(content_right_, 0, 0);
-      |                                  ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:362:25: error: expected constructor, destructor, or type conversion before '(' token
-  362 |     lv_obj_set_flex_grow(content_right_, 1);
-      |                         ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:363:20: error: expected constructor, destructor, or type conversion before '(' token
-  363 |     lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
-      |                    ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:365:5: error: 'chat_message_label_' does not name a type
-  365 |     chat_message_label_ = lv_label_create(content_right_);
-      |     ^~~~~~~~~~~~~~~~~~~
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:366:22: error: expected constructor, destructor, or type conversion before '(' token
-  366 |     lv_label_set_text(chat_message_label_, "");
-      |                      ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:367:27: error: expected constructor, destructor, or type conversion before '(' token
-  367 |     lv_label_set_long_mode(chat_message_label_, LV_LABEL_LONG_SCROLL_CIRCULAR);
-      |                           ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:368:32: error: expected constructor, destructor, or type conversion before '(' token
-  368 |     lv_obj_set_style_text_align(chat_message_label_, LV_TEXT_ALIGN_LEFT, 0);
-      |                                ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:369:21: error: expected constructor, destructor, or type conversion before '(' token
-  369 |     lv_obj_set_width(chat_message_label_, width_ - 32);
-      |                     ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:370:29: error: expected constructor, destructor, or type conversion before '(' token
-  370 |     lv_obj_set_style_pad_top(chat_message_label_, 14, 0);
-      |                             ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:373:17: error: expected constructor, destructor, or type conversion before '(' token
-  373 |     lv_anim_init(&a);
-      |                 ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:374:22: error: expected constructor, destructor, or type conversion before '(' token
-  374 |     lv_anim_set_delay(&a, 1000);
-      |                      ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:375:29: error: expected constructor, destructor, or type conversion before '(' token
-  375 |     lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-      |                             ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:376:26: error: expected constructor, destructor, or type conversion before '(' token
-  376 |     lv_obj_set_style_anim(chat_message_label_, &a, LV_PART_MAIN);
-      |                          ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:377:35: error: expected constructor, destructor, or type conversion before '(' token
-  377 |     lv_obj_set_style_anim_duration(chat_message_label_, lv_anim_speed_clamped(60, 300, 60000),
-      |                                   ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:380:5: error: 'low_battery_popup_' does not name a type
-  380 |     low_battery_popup_ = lv_obj_create(screen);
-      |     ^~~~~~~~~~~~~~~~~~
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:381:30: error: expected constructor, destructor, or type conversion before '(' token
-  381 |     lv_obj_set_scrollbar_mode(low_battery_popup_, LV_SCROLLBAR_MODE_OFF);
-      |                              ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:382:20: error: expected constructor, destructor, or type conversion before '(' token
-  382 |     lv_obj_set_size(low_battery_popup_, LV_HOR_RES * 0.9, text_font->line_height * 2);
-      |                    ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:383:17: error: expected constructor, destructor, or type conversion before '(' token
-  383 |     lv_obj_align(low_battery_popup_, LV_ALIGN_BOTTOM_MID, 0, 0);
-      |                 ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:384:30: error: expected constructor, destructor, or type conversion before '(' token
-  384 |     lv_obj_set_style_bg_color(low_battery_popup_, lv_color_black(), 0);
-      |                              ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:385:28: error: expected constructor, destructor, or type conversion before '(' token
-  385 |     lv_obj_set_style_radius(low_battery_popup_, 10, 0);
-      |                            ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:386:5: error: 'low_battery_label_' does not name a type
-  386 |     low_battery_label_ = lv_label_create(low_battery_popup_);
-      |     ^~~~~~~~~~~~~~~~~~
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:387:22: error: expected constructor, destructor, or type conversion before '(' token
-  387 |     lv_label_set_text(low_battery_label_, Lang::Strings::BATTERY_NEED_CHARGE);
-      |                      ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:388:32: error: expected constructor, destructor, or type conversion before '(' token
-  388 |     lv_obj_set_style_text_color(low_battery_label_, lv_color_white(), 0);
-      |                                ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:389:18: error: expected constructor, destructor, or type conversion before '(' token
-  389 |     lv_obj_center(low_battery_label_);
-      |                  ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:390:20: error: expected constructor, destructor, or type conversion before '(' token
-  390 |     lv_obj_add_flag(low_battery_popup_, LV_OBJ_FLAG_HIDDEN);
-      |                    ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:391:1: error: expected declaration before '}' token
-  391 | }
-      | ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc: In member function 'void OledDisplay::SetupUI_128x32()':
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:457:51: error: expected '}' at end of input
-  457 |     battery_label_ = lv_label_create(status_bar_);
-      |                                                   ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:393:36: note: to match this '{'
-  393 | void OledDisplay::SetupUI_128x32() {
-      |                                    ^
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc: At global scope:
-/__w/xiaozhi-esp32/xiaozhi-esp32/main/display/oled_display.cc:372:22: warning: 'a' defined but not used [-Wunused-variable]
-  372 |     static lv_anim_t a;
-      |                      ^
-[2176/2252] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/display/display.cc.obj
-[2177/2252] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/display/lcd_display.cc.obj
-[2178/2252] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/display/lvgl_display/emoji_collection.cc.obj
-[2179/2252] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/display/emote_display.cc.obj
-[2180/2252] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/display/lvgl_display/lvgl_display.cc.obj
-ninja: build stopped: subcommand failed.
-ninja failed with exit code 1, output of the command is in the /__w/xiaozhi-esp32/xiaozhi-esp32/build/log/idf_py_stderr_output_580 and /__w/xiaozhi-esp32/xiaozhi-esp32/build/log/idf_py_stdout_output_580
-Executing action: all (aliases: build)
-Running ninja in directory /__w/xiaozhi-esp32/xiaozhi-esp32/build
-Executing "ninja all"...
-/opt/esp/python_env/idf6.1_py3.12_env/bin/python /opt/esp/idf/tools/idf.py build failed
-Project Version: 2.6.0 (main/boards/bread-compact-wifi/config.json)
---------------------------------------------------------------------------------
-name: bread-compact-wifi-128x64
-reported_type: bread-compact-wifi
-target: esp32s3
-language: pt-BR
-wake_word: wn9s_hiesp
-sdkconfig_append: CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI=y
-sdkconfig_append: CONFIG_OLED_SSD1306_128X64=y
-sdkconfig_append: CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
-sdkconfig_append: CONFIG_ESPTOOLPY_FLASHSIZE_16MB=n
-sdkconfig_append: CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/v2/4m.csv"
-sdkconfig_append: CONFIG_SPIRAM_MODE_QUAD=y
-sdkconfig_append: CONFIG_SPIRAM_MODE_OCT=n
-sdkconfig_append: CONFIG_LANGUAGE_PT_BR=y
-sdkconfig_append: CONFIG_WAKE_WORD_DISABLED=n
-sdkconfig_append: CONFIG_USE_ESP_WAKE_WORD=n
-sdkconfig_append: CONFIG_USE_AFE_WAKE_WORD=y
-sdkconfig_append: CONFIG_USE_CUSTOM_WAKE_WORD=n
-sdkconfig_append: CONFIG_SR_WN_WN9S_HIESP=y
-[INFO] Configuring target esp32s3.
-Error: Process completed with exit code 1.
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <string>
+
+#include <esp_err.h>
+#include <esp_log.h>
+#include <esp_lvgl_port.h>
+#include <material_symbols.h>
+#include <noto_emoji.h>
+
+#define TAG "OledDisplay"
+
+LV_FONT_DECLARE(BUILTIN_TEXT_FONT);
+LV_FONT_DECLARE(BUILTIN_ICON_FONT);
+LV_FONT_DECLARE(font_material_symbols_30_1);
+LV_FONT_DECLARE(font_noto_emoji_30_1);
+
+OledDisplay::OledDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
+                         int width, int height, bool mirror_x, bool mirror_y)
+    : panel_io_(panel_io), panel_(panel) {
+    width_ = width;
+    height_ = height;
+
+    auto text_font = std::make_shared<LvglBuiltInFont>(&BUILTIN_TEXT_FONT);
+    auto icon_font = std::make_shared<LvglBuiltInFont>(&BUILTIN_ICON_FONT);
+    auto large_icon_font = std::make_shared<LvglBuiltInFont>(&font_material_symbols_30_1);
+    auto emoji_font = std::make_shared<LvglBuiltInFont>(&font_noto_emoji_30_1);
+
+    auto dark_theme = new LvglTheme("dark");
+    dark_theme->set_text_font(text_font);
+    dark_theme->set_icon_font(icon_font);
+    dark_theme->set_large_icon_font(large_icon_font);
+    dark_theme->set_emoji_font(emoji_font);
+
+    auto& theme_manager = LvglThemeManager::GetInstance();
+    theme_manager.RegisterTheme("dark", dark_theme);
+    current_theme_ = dark_theme;
+
+    ESP_LOGI(TAG, "Initialize LVGL");
+    lvgl_port_cfg_t port_cfg = ESP_LVGL_PORT_INIT_CONFIG();
+    port_cfg.task_priority = 1;
+    port_cfg.task_stack = 6144;
+#if CONFIG_SOC_CPU_CORES_NUM > 1
+    port_cfg.task_affinity = 1;
+#endif
+    lvgl_port_init(&port_cfg);
+
+    ESP_LOGI(TAG, "Adding OLED display");
+    const lvgl_port_display_cfg_t display_cfg = {
+        .io_handle = panel_io_,
+        .panel_handle = panel_,
+        .control_handle = nullptr,
+        .buffer_size = static_cast<uint32_t>(width_ * height_),
+        .double_buffer = false,
+        .trans_size = 0,
+        .hres = static_cast<uint32_t>(width_),
+        .vres = static_cast<uint32_t>(height_),
+        .monochrome = true,
+        .rotation =
+            {
+                .swap_xy = false,
+                .mirror_x = mirror_x,
+                .mirror_y = mirror_y,
+            },
+        .flags =
+            {
+                .buff_dma = 1,
+                .buff_spiram = 0,
+                .sw_rotate = 0,
+                .full_refresh = 0,
+                .direct_mode = 0,
+            },
+    };
+
+    display_ = lvgl_port_add_disp(&display_cfg);
+    if (display_ == nullptr) {
+        ESP_LOGE(TAG, "Failed to add display");
+        return;
+    }
+}
+
+void OledDisplay::SetupUI() {
+    if (setup_ui_called_) {
+        ESP_LOGW(TAG, "SetupUI() called multiple times, skipping duplicate call");
+        return;
+    }
+
+    Display::SetupUI();
+    if (height_ == 64) {
+        SetupUI_128x64();
+    } else {
+        SetupUI_128x32();
+    }
+}
+
+OledDisplay::~OledDisplay() {
+    if (ui_anim_timer_ != nullptr) {
+        lv_timer_del(ui_anim_timer_);
+        ui_anim_timer_ = nullptr;
+    }
+    if (content_ != nullptr) {
+        lv_obj_del(content_);
+    }
+
+    bool is_128x64_layout = (top_bar_ != nullptr);
+    if (status_bar_ != nullptr && is_128x64_layout) {
+        status_label_ = nullptr;
+        notification_label_ = nullptr;
+        lv_obj_del(status_bar_);
+    }
+    if (top_bar_ != nullptr) {
+        network_label_ = nullptr;
+        mute_label_ = nullptr;
+        battery_label_ = nullptr;
+        lv_obj_del(top_bar_);
+    }
+    if (side_bar_ != nullptr) {
+        if (!is_128x64_layout) {
+            status_label_ = nullptr;
+            notification_label_ = nullptr;
+            network_label_ = nullptr;
+            mute_label_ = nullptr;
+            battery_label_ = nullptr;
+        }
+        lv_obj_del(side_bar_);
+    }
+    if (container_ != nullptr) {
+        lv_obj_del(container_);
+    }
+
+    if (panel_ != nullptr) {
+        esp_lcd_panel_del(panel_);
+    }
+    if (panel_io_ != nullptr) {
+        esp_lcd_panel_io_del(panel_io_);
+    }
+    lvgl_port_deinit();
+}
+
+bool OledDisplay::Lock(int timeout_ms) { return lvgl_port_lock(timeout_ms); }
+
+void OledDisplay::Unlock() { lvgl_port_unlock(); }
+
+void OledDisplay::SetStatus(const char* status) {
+    DisplayLockGuard lock(this);
+    if (status_label_ != nullptr && status != nullptr) {
+        lv_label_set_text(status_label_, status);
+    }
+
+    if (height_ == 64 && clock_label_ != nullptr && eyes_box_ != nullptr && status != nullptr) {
+        bool listening = (strcmp(status, Lang::Strings::LISTENING) == 0);
+        bool speaking = (strcmp(status, Lang::Strings::SPEAKING) == 0);
+        bool standby = (strcmp(status, Lang::Strings::STANDBY) == 0);
+
+        if (listening || speaking) {
+            is_active_mode_ = true;
+            is_speaking_mode_ = speaking;
+            lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+            if (content_left_ != nullptr) lv_obj_add_flag(content_left_, LV_OBJ_FLAG_HIDDEN);
+            if (content_right_ != nullptr) lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+        } else if (standby) {
+            is_active_mode_ = false;
+            is_speaking_mode_ = false;
+            lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+            if (content_left_ != nullptr) lv_obj_add_flag(content_left_, LV_OBJ_FLAG_HIDDEN);
+            if (content_right_ != nullptr) lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            is_active_mode_ = false;
+            is_speaking_mode_ = false;
+            lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+            if (content_left_ != nullptr) lv_obj_remove_flag(content_left_, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+}
+
+void OledDisplay::SetChatMessage(const char* role, const char* content) {
+    DisplayLockGuard lock(this);
+    if (chat_message_label_ == nullptr) {
+        return;
+    }
+
+    if (height_ == 64 && is_active_mode_) {
+        if (content_right_ != nullptr) {
+            lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+        }
+        return;
+    }
+
+    std::string content_str = (content != nullptr) ? content : "";
+    std::replace(content_str.begin(), content_str.end(), '\n', ' ');
+
+    lv_anim_delete(chat_message_label_, nullptr);
+    if (content_right_ == nullptr) {
+        lv_label_set_text(chat_message_label_, content_str.c_str());
+    } else {
+        if (content_str.empty()) {
+            lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_label_set_text(chat_message_label_, content_str.c_str());
+            lv_obj_remove_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+}
+
+void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
+    DisplayLockGuard lock(this);
+    if (chat_message_label_ == nullptr || content == nullptr) {
+        return;
+    }
+    std::string content_str = content;
+    std::replace(content_str.begin(), content_str.end(), '\n', ' ');
+    if (content_str != lv_label_get_text(chat_message_label_)) {
+        return;
+    }
+    lv_anim_delete(chat_message_label_, nullptr);
+    lv_label_set_text(chat_message_label_, "");
+    if (content_right_ != nullptr) {
+        lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+void OledDisplay::UpdateClockAndEyes() {
+    if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
+    anim_tick_++;
+
+    if (!is_active_mode_) {
+        setenv("TZ", "BRT3", 1);
+        tzset();
+        time_t now = time(nullptr);
+        struct tm timeinfo;
+        localtime_r(&now, &timeinfo);
+
+        char buf[16];
+        if (timeinfo.tm_year > (2020 - 1900)) {
+            snprintf(buf, sizeof(buf), "%02d:%02d", timeinfo.tm_hour, timeinfo.tm_min);
+        } else {
+            snprintf(buf, sizeof(buf), "--:--");
+        }
+        lv_label_set_text(clock_label_, buf);
+    } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
+        bool blink = (anim_tick_ % 18 == 0);
+        if (blink) {
+            lv_obj_set_size(left_eye_, 28, 4);
+            lv_obj_set_size(right_eye_, 28, 4);
+        } else if (is_speaking_mode_) {
+            int h = (anim_tick_ % 2 == 0) ? 24 : 30;
+            lv_obj_set_size(left_eye_, 28, h);
+            lv_obj_set_size(right_eye_, 28, h);
+        } else {
+            lv_obj_set_size(left_eye_, 28, 30);
+            lv_obj_set_size(right_eye_, 28, 30);
+        }
+        lv_obj_align(left_eye_, LV_ALIGN_CENTER, -24, 2);
+        lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 2);
+    }
+}
 void OledDisplay::SetupUI_128x64() {
     DisplayLockGuard lock(this);
 
@@ -331,3 +476,5 @@ void OledDisplay::SetupUI_128x32() {
     lv_obj_set_flex_grow(status_label_, 1);
     lv_obj_set_style_pad_left(status_label_, 2, 0);
     lv_label_set_text(status_label_, Lang::Strings::INITIALIZING);
+    notification_label_ = lv_label_create(status_bar_);
+    lv_obj_set_flex_grow(notification_label_, 1);
