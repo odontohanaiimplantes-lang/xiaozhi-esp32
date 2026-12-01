@@ -10,8 +10,7 @@
                 "CONFIG_ESPTOOLPY_FLASHSIZE_16MB=n",
                 "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/v2/4m.csv\"",
                 "CONFIG_SPIRAM_MODE_QUAD=y",
-                "CONFIG_SPIRAM_MODE_OCT=n",
-                "CONFIG_LANGUAGE_PT_BR=y"
+                "CONFIG_SPIRAM_MODE_OCT=n"
             ]
         }
     ]
