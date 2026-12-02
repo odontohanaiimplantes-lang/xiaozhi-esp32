@@ -200,7 +200,8 @@ void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
 
 void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
-      // Se estiver na tela de Wi-Fi ou Ativacao, nao esconde os textos do sistema
+
+    // Se estiver na tela de Wi-Fi ou Ativacao, deixa o sistema mostrar os avisos
     if (status_bar_ != nullptr && !lv_obj_has_flag(status_bar_, LV_OBJ_FLAG_HIDDEN) &&
         clock_label_ != nullptr && lv_obj_has_flag(clock_label_, LV_OBJ_FLAG_HIDDEN) &&
         !is_active_mode_) {
@@ -209,7 +210,11 @@ void OledDisplay::UpdateClockAndEyes() {
 
     anim_tick_++;
 
-    // Esconde a barra superior, status e rostinho
+    // Garante que o fundo da tela fique preto (pixels apagados)
+    auto screen = lv_screen_active();
+    lv_obj_set_style_bg_color(screen, lv_color_white(), 0);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
+
     if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
     if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
     if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
@@ -218,6 +223,7 @@ void OledDisplay::UpdateClockAndEyes() {
         // Modo Repouso: mostra APENAS o relogio grande centralizado
         lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_text_color(clock_label_, lv_color_black(), 0);
         lv_obj_move_foreground(clock_label_);
 
         setenv("TZ", "BRT3", 1);
@@ -257,6 +263,7 @@ void OledDisplay::UpdateClockAndEyes() {
         lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 0);
     }
 }
+
 
 void OledDisplay::SetupUI_128x64() {
     DisplayLockGuard lock(this);
