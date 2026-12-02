@@ -212,11 +212,11 @@ void OledDisplay::UpdateClockAndEyes() {
     if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
 
     if (!is_active_mode_) {
-        // Modo Repouso: mostra APENAS o relogio grande centralizado
+        // Modo Repouso: mostra APENAS o relogio grande centralizado (atualiza 1x a cada 2 segundos)
         lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
 
-        if (anim_tick_ % 5 == 1) {
+        if (anim_tick_ % 10 == 1) {
             setenv("TZ", "UTC0", 1);
             tzset();
             time_t now = time(nullptr);
@@ -232,24 +232,23 @@ void OledDisplay::UpdateClockAndEyes() {
             lv_label_set_text(clock_label_, buf);
         }
     } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
-        // Modo Ouvindo/Falando: mostra APENAS os dois olhinhos
+        // Modo Ouvindo/Falando: mostra os olhinhos sem sobrecarregar a CPU durante a fala
         lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
 
-        bool blink = (anim_tick_ % 18 == 0);
-        if (blink) {
-            lv_obj_set_size(left_eye_, 28, 4);
-            lv_obj_set_size(right_eye_, 28, 4);
-        } else if (is_speaking_mode_) {
-            int h = (anim_tick_ % 2 == 0) ? 22 : 30;
-            lv_obj_set_size(left_eye_, 28, h);
-            lv_obj_set_size(right_eye_, 28, h);
-        } else {
+        if (is_speaking_mode_) {
+            // Mantem os olhos fixos enquanto fala para o audio sair 100% liso sem engasgos
             lv_obj_set_size(left_eye_, 28, 30);
             lv_obj_set_size(right_eye_, 28, 30);
+        } else {
+            // Pisca suavemente apenas enquanto esta ouvindo
+            bool blink = (anim_tick_ % 15 == 0);
+            lv_obj_set_size(left_eye_, 28, blink ? 4 : 30);
+            lv_obj_set_size(right_eye_, 28, blink ? 4 : 30);
         }
     }
 }
+
 
 
 
