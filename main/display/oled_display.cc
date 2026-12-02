@@ -202,24 +202,15 @@ void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
     anim_tick_++;
 
-    lv_obj_t* screen = lv_scr_act();
-    lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-
-    if (lv_obj_get_parent(clock_label_) != screen) {
-        lv_obj_set_parent(clock_label_, screen);
-    }
-    if (lv_obj_get_parent(eyes_box_) != screen) {
-        lv_obj_set_parent(eyes_box_, screen);
-    }
-
+    // Esconde a barra superior, status e rostinho
     if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
     if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
     if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
 
     if (!is_active_mode_) {
+        // Modo Repouso: mostra APENAS o relogio grande centralizado
         lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_style_text_color(clock_label_, lv_color_white(), 0);
         lv_obj_move_foreground(clock_label_);
 
         setenv("TZ", "BRT3", 1);
@@ -237,6 +228,7 @@ void OledDisplay::UpdateClockAndEyes() {
         lv_label_set_text(clock_label_, buf);
         lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
     } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
+        // Modo Ouvindo/Falando: mostra APENAS os dois olhinhos
         lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_move_foreground(eyes_box_);
@@ -345,14 +337,25 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_style_flex_main_place(content_, LV_FLEX_ALIGN_CENTER, 0);
 
     clock_label_ = lv_label_create(screen);
-    lv_obj_set_style_text_font(clock_label_, large_icon_font, 0);
+    lv_obj_set_style_text_color(clock_label_, lv_color_black(), 0);
+#if LV_FONT_MONTSERRAT_48
+    lv_obj_set_style_text_font(clock_label_, &lv_font_montserrat_48, 0);
+#elif LV_FONT_MONTSERRAT_36
+    lv_obj_set_style_text_font(clock_label_, &lv_font_montserrat_36, 0);
+#elif LV_FONT_MONTSERRAT_28
+    lv_obj_set_style_text_font(clock_label_, &lv_font_montserrat_28, 0);
+#else
+    lv_obj_set_style_text_font(clock_label_, text_font, 0);
+    lv_obj_set_style_transform_scale(clock_label_, 640, 0);
+    lv_obj_set_style_transform_pivot_x(clock_label_, LV_PCT(50), 0);
+    lv_obj_set_style_transform_pivot_y(clock_label_, LV_PCT(50), 0);
+#endif
     lv_label_set_text(clock_label_, "--:--");
-    lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 6);
-    lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
 
     eyes_box_ = lv_obj_create(screen);
     lv_obj_set_size(eyes_box_, LV_HOR_RES, 48);
-    lv_obj_align(eyes_box_, LV_ALIGN_BOTTOM_MID, 0, 0);
+    lv_obj_align(eyes_box_, LV_ALIGN_CENTER, 0, 0);
     lv_obj_set_style_bg_opa(eyes_box_, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(eyes_box_, 0, 0);
     lv_obj_set_style_pad_all(eyes_box_, 0, 0);
@@ -365,7 +368,7 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_style_bg_color(left_eye_, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(left_eye_, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(left_eye_, 0, 0);
-    lv_obj_align(left_eye_, LV_ALIGN_CENTER, -24, 2);
+    lv_obj_align(left_eye_, LV_ALIGN_CENTER, -24, 0);
 
     right_eye_ = lv_obj_create(eyes_box_);
     lv_obj_set_size(right_eye_, 28, 30);
@@ -373,7 +376,7 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_style_bg_color(right_eye_, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(right_eye_, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(right_eye_, 0, 0);
-    lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 2);
+    lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 0);
 
     ui_anim_timer_ = lv_timer_create([](lv_timer_t* t) {
         auto* self = static_cast<OledDisplay*>(lv_timer_get_user_data(t));
@@ -418,15 +421,7 @@ void OledDisplay::SetupUI_128x64() {
     low_battery_popup_ = lv_obj_create(screen);
     lv_obj_set_scrollbar_mode(low_battery_popup_, LV_SCROLLBAR_MODE_OFF);
     lv_obj_set_size(low_battery_popup_, LV_HOR_RES * 0.9, text_font->line_height * 2);
-    lv_obj_align(low_battery_popup_, LV_ALIGN_BOTTOM_MID, 0, 0);
-    lv_obj_set_style_bg_color(low_battery_popup_, lv_color_black(), 0);
-    lv_obj_set_style_radius(low_battery_popup_, 10, 0);
-    low_battery_label_ = lv_label_create(low_battery_popup_);
-    lv_label_set_text(low_battery_label_, Lang::Strings::BATTERY_NEED_CHARGE);
-    lv_obj_set_style_text_color(low_battery_label_, lv_color_white(), 0);
-    lv_obj_center(low_battery_label_);
-    lv_obj_add_flag(low_battery_popup_, LV_OBJ_FLAG_HIDDEN);
-}
+
 
 void OledDisplay::SetupUI_128x32() {
     DisplayLockGuard lock(this);
