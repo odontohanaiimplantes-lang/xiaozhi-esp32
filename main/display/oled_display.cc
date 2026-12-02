@@ -226,7 +226,7 @@ void OledDisplay::UpdateClockAndEyes() {
         lv_obj_set_style_text_color(clock_label_, lv_color_black(), 0);
         lv_obj_move_foreground(clock_label_);
 
-        setenv("TZ", "BRT3", 1);
+        setenv("TZ", "UTC0", 1);
         tzset();
         time_t now = time(nullptr);
         struct tm timeinfo;
