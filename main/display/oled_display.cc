@@ -200,6 +200,13 @@ void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
 
 void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
+      // Se estiver na tela de Wi-Fi ou Ativacao, nao esconde os textos do sistema
+    if (status_bar_ != nullptr && !lv_obj_has_flag(status_bar_, LV_OBJ_FLAG_HIDDEN) &&
+        clock_label_ != nullptr && lv_obj_has_flag(clock_label_, LV_OBJ_FLAG_HIDDEN) &&
+        !is_active_mode_) {
+        return;
+    }
+
     anim_tick_++;
 
     // Esconde a barra superior, status e rostinho
