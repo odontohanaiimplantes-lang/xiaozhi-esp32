@@ -157,8 +157,12 @@ void OledDisplay::SetStatus(const char* status) {
     }
 
     if (height_ == 64 && status != nullptr) {
-        bool listening = (strcmp(status, Lang::Strings::LISTENING) == 0);
-        bool speaking = (strcmp(status, Lang::Strings::SPEAKING) == 0);
+        bool listening = (strcmp(status, Lang::Strings::LISTENING) == 0 ||
+                          strstr(status, "Ouvindo") != nullptr ||
+                          strstr(status, "Listening") != nullptr);
+        bool speaking = (strcmp(status, Lang::Strings::SPEAKING) == 0 ||
+                         strstr(status, "Falando") != nullptr ||
+                         strstr(status, "Speaking") != nullptr);
         bool wifi_cfg = (strcmp(status, Lang::Strings::WIFI_CONFIG_MODE) == 0);
         bool activating = (strcmp(status, Lang::Strings::ACTIVATION) == 0);
 
@@ -173,8 +177,8 @@ void OledDisplay::SetStatus(const char* status) {
             if (top_bar_ != nullptr) lv_obj_remove_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
             if (status_bar_ != nullptr) lv_obj_remove_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
             if (content_ != nullptr) lv_obj_remove_flag(content_, LV_OBJ_FLAG_HIDDEN);
-            return;
         } else {
+            // Qualquer outro estado (Em espera, Conectado, Adormecendo): volta para o relogio grande
             is_active_mode_ = false;
             is_speaking_mode_ = false;
         }
