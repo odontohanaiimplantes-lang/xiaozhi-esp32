@@ -231,23 +231,24 @@ void OledDisplay::UpdateClockAndEyes() {
             }
             lv_label_set_text(clock_label_, buf);
         }
-    } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
-        // Modo Ouvindo/Falando: mostra os olhinhos sem sobrecarregar a CPU durante a fala
+       } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
+        // Modo Ouvindo/Falando: olhos grandes (40x44) sem sobrecarregar a CPU durante a fala
         lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
 
         if (is_speaking_mode_) {
-            // Mantem os olhos fixos enquanto fala para o audio sair 100% liso sem engasgos
-            lv_obj_set_size(left_eye_, 28, 30);
-            lv_obj_set_size(right_eye_, 28, 30);
+            // Mantem os olhos fixos enquanto fala para o audio sair 100% liso
+            lv_obj_set_size(left_eye_, 40, 44);
+            lv_obj_set_size(right_eye_, 40, 44);
         } else {
-            // Pisca suavemente apenas enquanto esta ouvindo
+            // Pisca suavemente enquanto esta ouvindo
             bool blink = (anim_tick_ % 15 == 0);
-            lv_obj_set_size(left_eye_, 28, blink ? 4 : 30);
-            lv_obj_set_size(right_eye_, 28, blink ? 4 : 30);
+            lv_obj_set_size(left_eye_, 40, blink ? 5 : 44);
+            lv_obj_set_size(right_eye_, 40, blink ? 5 : 44);
         }
     }
 }
+
 
 
 
@@ -352,8 +353,8 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
     lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
 
-    eyes_box_ = lv_obj_create(screen);
-    lv_obj_set_size(eyes_box_, LV_HOR_RES, 48);
+        eyes_box_ = lv_obj_create(screen);
+    lv_obj_set_size(eyes_box_, LV_HOR_RES, 60);
     lv_obj_align(eyes_box_, LV_ALIGN_CENTER, 0, 0);
     lv_obj_set_style_bg_opa(eyes_box_, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(eyes_box_, 0, 0);
@@ -362,20 +363,21 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
 
     left_eye_ = lv_obj_create(eyes_box_);
-    lv_obj_set_size(left_eye_, 28, 30);
-    lv_obj_set_style_radius(left_eye_, 8, 0);
+    lv_obj_set_size(left_eye_, 40, 44);
+    lv_obj_set_style_radius(left_eye_, 12, 0);
     lv_obj_set_style_bg_color(left_eye_, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(left_eye_, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(left_eye_, 0, 0);
-    lv_obj_align(left_eye_, LV_ALIGN_CENTER, -24, 0);
+    lv_obj_align(left_eye_, LV_ALIGN_CENTER, -28, 0);
 
     right_eye_ = lv_obj_create(eyes_box_);
-    lv_obj_set_size(right_eye_, 28, 30);
-    lv_obj_set_style_radius(right_eye_, 8, 0);
+    lv_obj_set_size(right_eye_, 40, 44);
+    lv_obj_set_style_radius(right_eye_, 12, 0);
     lv_obj_set_style_bg_color(right_eye_, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(right_eye_, LV_OPA_COVER, 0);
     lv_obj_set_style_border_width(right_eye_, 0, 0);
-    lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 0);
+    lv_obj_align(right_eye_, LV_ALIGN_CENTER, 28, 0);
+
 
     ui_anim_timer_ = lv_timer_create([](lv_timer_t* t) {
         auto* self = static_cast<OledDisplay*>(lv_timer_get_user_data(t));
