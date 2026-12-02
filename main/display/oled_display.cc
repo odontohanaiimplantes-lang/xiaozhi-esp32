@@ -353,12 +353,10 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_style_text_font(clock_label_, &lv_font_montserrat_28, 0);
 #else
     lv_obj_set_style_text_font(clock_label_, text_font, 0);
-    lv_obj_set_style_transform_scale(clock_label_, 640, 0);
-    lv_obj_set_style_transform_pivot_x(clock_label_, LV_PCT(50), 0);
-    lv_obj_set_style_transform_pivot_y(clock_label_, LV_PCT(50), 0);
 #endif
     lv_label_set_text(clock_label_, "--:--");
     lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
 
     eyes_box_ = lv_obj_create(screen);
     lv_obj_set_size(eyes_box_, LV_HOR_RES, 48);
