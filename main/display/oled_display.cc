@@ -166,7 +166,6 @@ void OledDisplay::SetStatus(const char* status) {
             is_active_mode_ = true;
             is_speaking_mode_ = speaking;
         } else if (wifi_cfg || activating) {
-            // Mostra texto apenas se precisar configurar Wi-Fi ou codigo de ativacao
             is_active_mode_ = false;
             is_speaking_mode_ = false;
             if (eyes_box_ != nullptr) lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
@@ -176,7 +175,6 @@ void OledDisplay::SetStatus(const char* status) {
             if (content_ != nullptr) lv_obj_remove_flag(content_, LV_OBJ_FLAG_HIDDEN);
             return;
         } else {
-            // Em repouso (Standby) ou conectando: modo relogio limpo
             is_active_mode_ = false;
             is_speaking_mode_ = false;
         }
@@ -204,16 +202,25 @@ void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
     anim_tick_++;
 
-    // Mantem icone de Wi-Fi, relogio pequeno e rostinho padrao sempre ocultos
+    lv_obj_t* screen = lv_scr_act();
+    lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
+
+    if (lv_obj_get_parent(clock_label_) != screen) {
+        lv_obj_set_parent(clock_label_, screen);
+    }
+    if (lv_obj_get_parent(eyes_box_) != screen) {
+        lv_obj_set_parent(eyes_box_, screen);
+    }
+
     if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
     if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
     if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
 
     if (!is_active_mode_) {
-        // Modo Repouso: mostra APENAS o relogio grande atualizado (GMT-3 Brasilia)
         lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
+        lv_obj_set_style_text_color(clock_label_, lv_color_white(), 0);
+        lv_obj_move_foreground(clock_label_);
 
         setenv("TZ", "BRT3", 1);
         tzset();
@@ -228,10 +235,11 @@ void OledDisplay::UpdateClockAndEyes() {
             snprintf(buf, sizeof(buf), "--:--");
         }
         lv_label_set_text(clock_label_, buf);
+        lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
     } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
-        // Modo Ouvindo/Falando: mostra APENAS os dois olhinhos animados (sem Wi-Fi e sem texto)
         lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_move_foreground(eyes_box_);
         lv_obj_align(eyes_box_, LV_ALIGN_CENTER, 0, 0);
 
         bool blink = (anim_tick_ % 18 == 0);
