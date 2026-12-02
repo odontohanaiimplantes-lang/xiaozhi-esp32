@@ -166,24 +166,26 @@ void OledDisplay::SetStatus(const char* status) {
             is_speaking_mode_ = speaking;
             lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
             lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
-            if (content_left_ != nullptr) lv_obj_add_flag(content_left_, LV_OBJ_FLAG_HIDDEN);
-            if (content_right_ != nullptr) lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+            if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
+            if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
         } else if (standby) {
             is_active_mode_ = false;
             is_speaking_mode_ = false;
             lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
             lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-            if (content_left_ != nullptr) lv_obj_add_flag(content_left_, LV_OBJ_FLAG_HIDDEN);
-            if (content_right_ != nullptr) lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
+            if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
+            if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
         } else {
             is_active_mode_ = false;
             is_speaking_mode_ = false;
             lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
             lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-            if (content_left_ != nullptr) lv_obj_remove_flag(content_left_, LV_OBJ_FLAG_HIDDEN);
+            if (content_ != nullptr) lv_obj_remove_flag(content_, LV_OBJ_FLAG_HIDDEN);
+            if (status_bar_ != nullptr) lv_obj_remove_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
         }
     }
 }
+
 
 void OledDisplay::SetChatMessage(const char* role, const char* content) {
     DisplayLockGuard lock(this);
