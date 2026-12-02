@@ -156,88 +156,65 @@ void OledDisplay::SetStatus(const char* status) {
         lv_label_set_text(status_label_, status);
     }
 
-    if (height_ == 64 && clock_label_ != nullptr && eyes_box_ != nullptr && status != nullptr) {
+    if (height_ == 64 && status != nullptr) {
         bool listening = (strcmp(status, Lang::Strings::LISTENING) == 0);
         bool speaking = (strcmp(status, Lang::Strings::SPEAKING) == 0);
-        bool standby = (strcmp(status, Lang::Strings::STANDBY) == 0);
+        bool wifi_cfg = (strcmp(status, Lang::Strings::WIFI_CONFIG_MODE) == 0);
+        bool activating = (strcmp(status, Lang::Strings::ACTIVATION) == 0);
 
         if (listening || speaking) {
             is_active_mode_ = true;
             is_speaking_mode_ = speaking;
-            lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
-            if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
-            if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
-        } else if (standby) {
+        } else if (wifi_cfg || activating) {
+            // Mostra texto apenas se precisar configurar Wi-Fi ou codigo de ativacao
             is_active_mode_ = false;
             is_speaking_mode_ = false;
-            lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-            if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
-            if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
-        } else {
-            is_active_mode_ = false;
-            is_speaking_mode_ = false;
-            lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
-            if (content_ != nullptr) lv_obj_remove_flag(content_, LV_OBJ_FLAG_HIDDEN);
+            if (eyes_box_ != nullptr) lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+            if (clock_label_ != nullptr) lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+            if (top_bar_ != nullptr) lv_obj_remove_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
             if (status_bar_ != nullptr) lv_obj_remove_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
+            if (content_ != nullptr) lv_obj_remove_flag(content_, LV_OBJ_FLAG_HIDDEN);
+            return;
+        } else {
+            // Em repouso (Standby) ou conectando: modo relogio limpo
+            is_active_mode_ = false;
+            is_speaking_mode_ = false;
         }
     }
 }
 
-
 void OledDisplay::SetChatMessage(const char* role, const char* content) {
     DisplayLockGuard lock(this);
-    if (chat_message_label_ == nullptr) {
+    if (chat_message_label_ == nullptr) return;
+    if (height_ == 64) {
+        if (content_right_ != nullptr) lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
         return;
     }
-
-    if (height_ == 64 && is_active_mode_) {
-        if (content_right_ != nullptr) {
-            lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
-        }
-        return;
-    }
-
     std::string content_str = (content != nullptr) ? content : "";
     std::replace(content_str.begin(), content_str.end(), '\n', ' ');
-
-    lv_anim_delete(chat_message_label_, nullptr);
-    if (content_right_ == nullptr) {
-        lv_label_set_text(chat_message_label_, content_str.c_str());
-    } else {
-        if (content_str.empty()) {
-            lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
-        } else {
-            lv_label_set_text(chat_message_label_, content_str.c_str());
-            lv_obj_remove_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
-        }
-    }
+    lv_label_set_text(chat_message_label_, content_str.c_str());
 }
 
 void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
     DisplayLockGuard lock(this);
-    if (chat_message_label_ == nullptr || content == nullptr) {
-        return;
-    }
-    std::string content_str = content;
-    std::replace(content_str.begin(), content_str.end(), '\n', ' ');
-    if (content_str != lv_label_get_text(chat_message_label_)) {
-        return;
-    }
-    lv_anim_delete(chat_message_label_, nullptr);
-    lv_label_set_text(chat_message_label_, "");
-    if (content_right_ != nullptr) {
-        lv_obj_add_flag(content_right_, LV_OBJ_FLAG_HIDDEN);
-    }
+    if (chat_message_label_ != nullptr) lv_label_set_text(chat_message_label_, "");
 }
 
 void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
     anim_tick_++;
 
+    // Mantem icone de Wi-Fi, relogio pequeno e rostinho padrao sempre ocultos
+    if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
+    if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
+    if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
+
     if (!is_active_mode_) {
+        // Modo Repouso: mostra APENAS o relogio grande atualizado (GMT-3 Brasilia)
+        lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_align(clock_label_, LV_ALIGN_CENTER, 0, 0);
+
         setenv("TZ", "BRT3", 1);
         tzset();
         time_t now = time(nullptr);
@@ -252,22 +229,28 @@ void OledDisplay::UpdateClockAndEyes() {
         }
         lv_label_set_text(clock_label_, buf);
     } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
+        // Modo Ouvindo/Falando: mostra APENAS os dois olhinhos animados (sem Wi-Fi e sem texto)
+        lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_align(eyes_box_, LV_ALIGN_CENTER, 0, 0);
+
         bool blink = (anim_tick_ % 18 == 0);
         if (blink) {
             lv_obj_set_size(left_eye_, 28, 4);
             lv_obj_set_size(right_eye_, 28, 4);
         } else if (is_speaking_mode_) {
-            int h = (anim_tick_ % 2 == 0) ? 24 : 30;
+            int h = (anim_tick_ % 2 == 0) ? 22 : 30;
             lv_obj_set_size(left_eye_, 28, h);
             lv_obj_set_size(right_eye_, 28, h);
         } else {
             lv_obj_set_size(left_eye_, 28, 30);
             lv_obj_set_size(right_eye_, 28, 30);
         }
-        lv_obj_align(left_eye_, LV_ALIGN_CENTER, -24, 2);
-        lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 2);
+        lv_obj_align(left_eye_, LV_ALIGN_CENTER, -24, 0);
+        lv_obj_align(right_eye_, LV_ALIGN_CENTER, 24, 0);
     }
 }
+
 void OledDisplay::SetupUI_128x64() {
     DisplayLockGuard lock(this);
 
