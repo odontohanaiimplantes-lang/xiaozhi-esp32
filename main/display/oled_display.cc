@@ -204,45 +204,35 @@ void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
 
 void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
-
-    if (status_bar_ != nullptr && !lv_obj_has_flag(status_bar_, LV_OBJ_FLAG_HIDDEN) &&
-        clock_label_ != nullptr && lv_obj_has_flag(clock_label_, LV_OBJ_FLAG_HIDDEN) &&
-        !is_active_mode_) {
-        return;
-    }
-
     anim_tick_++;
 
+    // Sempre oculta a barra superior, status e o rostinho padrao
+    if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
+    if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
+    if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
+
     if (!is_active_mode_) {
-        // Em repouso: atualiza o relogio apenas 1 vez por segundo (economiza 80% de CPU)
-        if (anim_tick_ % 5 != 1) return;
-
-        if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
-        if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
-        if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
-
+        // Modo Repouso: mostra APENAS o relogio grande centralizado
         lv_obj_add_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
 
-        setenv("TZ", "UTC0", 1);
-        tzset();
-        time_t now = time(nullptr);
-        struct tm timeinfo;
-        localtime_r(&now, &timeinfo);
+        if (anim_tick_ % 5 == 1) {
+            setenv("TZ", "UTC0", 1);
+            tzset();
+            time_t now = time(nullptr);
+            struct tm timeinfo;
+            localtime_r(&now, &timeinfo);
 
-        char buf[16];
-        if (timeinfo.tm_year > (2020 - 1900)) {
-            snprintf(buf, sizeof(buf), "%02d:%02d", timeinfo.tm_hour, timeinfo.tm_min);
-        } else {
-            snprintf(buf, sizeof(buf), "--:--");
+            char buf[16];
+            if (timeinfo.tm_year > (2020 - 1900)) {
+                snprintf(buf, sizeof(buf), "%02d:%02d", timeinfo.tm_hour, timeinfo.tm_min);
+            } else {
+                snprintf(buf, sizeof(buf), "--:--");
+            }
+            lv_label_set_text(clock_label_, buf);
         }
-        lv_label_set_text(clock_label_, buf);
     } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
-        // Modo Ouvindo/Falando: animacao leve sem sobrecarregar o barramento I2C
-        if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
-        if (status_bar_ != nullptr) lv_obj_add_flag(status_bar_, LV_OBJ_FLAG_HIDDEN);
-        if (content_ != nullptr) lv_obj_add_flag(content_, LV_OBJ_FLAG_HIDDEN);
-
+        // Modo Ouvindo/Falando: mostra APENAS os dois olhinhos
         lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
 
@@ -260,6 +250,7 @@ void OledDisplay::UpdateClockAndEyes() {
         }
     }
 }
+
 
 
 void OledDisplay::SetupUI_128x64() {
