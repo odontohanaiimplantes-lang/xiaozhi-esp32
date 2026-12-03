@@ -24,10 +24,9 @@
                 "CONFIG_USE_CUSTOM_WAKE_WORD=n",
                 "CONFIG_SR_WN_WN9S_HIESP=y",
                 "CONFIG_AUDIO_ENABLE_WAKEUP_SOUND=y",
-                "CONFIG_LV_FONT_MONTSERRAT_48=y"
+                "CONFIG_LV_FONT_MONTSERRAT_48=y",
                 "CONFIG_LWIP_UDP_RECVMBOX_SIZE=32",
-"CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=64"
-
+                "CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=64"
             ]
         }
     ]
