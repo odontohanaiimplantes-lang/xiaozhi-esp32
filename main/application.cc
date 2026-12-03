@@ -1,3 +1,4 @@
+#include <esp_wifi.h>
 #include "application.h"
 #include "assets.h"
 #include "assets/lang_config.h"
@@ -187,6 +188,7 @@ void Application::Initialize() {
 
     // Start network asynchronously
     board.StartNetwork();
+    esp_wifi_set_ps(WIFI_PS_NONE);
 
     // Update the status bar immediately to show the network state
     display->UpdateStatusBar(true);
@@ -970,6 +972,7 @@ void Application::HandleWakeWordDetectedEvent() {
 }
 
 void Application::BeginWakeWordInvoke(const std::string& wake_word) {
+    audio_service_.PlaySound(Lang::Sounds::OGG_POPUP);
     // Must run in the main task with the device in idle state
     audio_service_.EncodeWakeWord();
 
