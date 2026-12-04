@@ -204,12 +204,6 @@ void OledDisplay::RemoveChatMessage(const char* role, const char* content) {
 
 void OledDisplay::UpdateClockAndEyes() {
     if (clock_label_ == nullptr || eyes_box_ == nullptr) return;
-
-    // Enquanto estiver falando, congela 100% a tela para o audio sair sem nenhum engasgo
-    if (is_speaking_mode_) {
-        return;
-    }
-
     anim_tick_++;
 
     if (top_bar_ != nullptr) lv_obj_add_flag(top_bar_, LV_OBJ_FLAG_HIDDEN);
@@ -237,15 +231,23 @@ void OledDisplay::UpdateClockAndEyes() {
             lv_label_set_text(clock_label_, buf);
         }
     } else if (left_eye_ != nullptr && right_eye_ != nullptr) {
-        // Modo Ouvindo: olhos grandes (40x44) piscando suavemente
+        // Modo Ouvindo ou Falando: garante que os olhos grandes (40x44) aparecam
         lv_obj_add_flag(clock_label_, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(eyes_box_, LV_OBJ_FLAG_HIDDEN);
 
-        bool blink = (anim_tick_ % 15 == 0);
-        lv_obj_set_size(left_eye_, 40, blink ? 5 : 44);
-        lv_obj_set_size(right_eye_, 40, blink ? 5 : 44);
+        if (is_speaking_mode_) {
+            // Mantem os olhos fixos enquanto fala para nao sobrecarregar o audio
+            lv_obj_set_size(left_eye_, 40, 44);
+            lv_obj_set_size(right_eye_, 40, 44);
+        } else {
+            // Pisca suavemente enquanto esta ouvindo
+            bool blink = (anim_tick_ % 15 == 0);
+            lv_obj_set_size(left_eye_, 40, blink ? 5 : 44);
+            lv_obj_set_size(right_eye_, 40, blink ? 5 : 44);
+        }
     }
 }
+
 
 
 
