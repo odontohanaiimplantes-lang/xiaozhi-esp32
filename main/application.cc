@@ -974,7 +974,7 @@ void Application::HandleWakeWordDetectedEvent() {
 void Application::BeginWakeWordInvoke(const std::string& wake_word) {
     audio_service_.PlaySound(Lang::Sounds::OGG_POPUP);
     // Must run in the main task with the device in idle state
-    audio_service_.EncodeWakeWord();
+   // audio_service_.EncodeWakeWord();
 
     // Always pass through the connecting state, even if the audio channel is
     // already opened. ContinueWakeWordInvoke() rejects any other state, so
