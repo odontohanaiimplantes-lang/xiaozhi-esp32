@@ -22,7 +22,6 @@
                 "CONFIG_LANGUAGE_PT_BR=y",
                 "CONFIG_WAKE_WORD_DISABLED=n",
                 "CONFIG_USE_CUSTOM_WAKE_WORD=n",
-                "CONFIG_SR_WN_WN9_JARVIS=y",
                 "CONFIG_SR_WN_WN9S_ALEXA=y",
                 "CONFIG_AUDIO_ENABLE_WAKEUP_SOUND=y",
                 "CONFIG_LV_FONT_MONTSERRAT_48=y",
